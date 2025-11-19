@@ -1,0 +1,45 @@
+### 1. Регистрация нового пользователя (пример)
+POST http://localhost:8080/api/auth/register
+Content-Type: application/json
+
+{
+  "username": "superefim",
+  "password": "strongPassword123",
+  "email": "FHHDHFUDHFD@gmail.com"
+}
+
+> {%
+    client.global.set("auth_token", response.body.token);
+    client.global.set("username", response.body.username);
+    client.global.set("email", response.body.email);
+    console.log("✅ Зарегистрирован пользователь:", response.body.username);
+%}
+
+
+### 2. Вход в аккаунт (пример)
+POST http://localhost:8080/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "superefim",
+  "password": "strongPassword123"
+}
+
+> {%
+    client.global.set("auth_token", response.body.token);
+    console.log("🔑 Получен токен:", response.body.token.substring(0, 10) + "...");
+%}
+
+
+### 3. Получить свои данные используя JWT
+GET http://localhost:8080/api/auth/me
+Accept: application/json
+Authorization: Bearer {{auth_token}}
+
+> {%
+    if (response.status === 200) {
+        console.log("✅ Это вы:", response.body.username, response.body.email);
+    } else {
+        console.log("❌ Ошибка авторизации:", response.status);
+    }
+%}

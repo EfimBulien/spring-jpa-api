@@ -1,0 +1,59 @@
+package com.example.catsspringapi.domain;
+
+import jakarta.persistence.*;
+import jakarta.validation.constraints.*;
+import lombok.*;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
+
+import java.util.ArrayList;
+import java.util.List;
+
+@Entity
+@Table(name = "owners", uniqueConstraints = {
+        @UniqueConstraint(columnNames = "phone"),
+        @UniqueConstraint(columnNames = "email")
+})
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor @Builder
+public class Owner {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @NotBlank(message = "ФИО обязательно")
+    @Size(max = 256, message = "ФИО не более 256 символов")
+    @Pattern(
+            regexp = "^[A-Za-zА-Яа-яЁё\\s'\\-.]+$",
+            message = "Допустимо только буквы, пробелы, дефисы, точки и апострофы"
+    )
+    @Column(name = "full_name", nullable = false)
+    private String fullName;
+
+    @Pattern(
+            regexp = "^\\+?[0-9]{10,20}$",
+            message = "Допустимо + и 10–20 цифр (например: +79991234567)"
+    )
+    @Size(max = 20, message = "Телефон не более 20 символов")
+    @Column(unique = true)
+    private String phone;
+
+    @Email(message = "Некорректный email")
+    @Size(max = 256, message = "Email не более 256 символов")
+    @Column(unique = true)
+    private String email;
+
+    @Size(max = 512, message = "Адрес не более 512 символов")
+    @Pattern(
+            regexp = "^[A-Za-zА-Яа-яЁё0-9\\s,.'\\-/№]+$",
+            message = "Допустимо только буквы, цифры, пробелы, запятые, точки, дефисы, /, №"
+    )
+    private String address;
+
+    @OneToMany(mappedBy = "owner", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OnDelete(action = OnDeleteAction.CASCADE)
+    private List<CatOwner> catOwnerships = new ArrayList<>();
+}

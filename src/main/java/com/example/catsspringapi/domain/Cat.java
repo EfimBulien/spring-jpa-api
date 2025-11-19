@@ -1,0 +1,50 @@
+package com.example.catsspringapi.domain;
+
+import jakarta.persistence.*;
+import jakarta.validation.constraints.*;
+import lombok.*;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
+
+import java.util.ArrayList;
+import java.util.List;
+
+@Getter
+@Setter
+@Entity
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+@Table(name = "cats", uniqueConstraints = @UniqueConstraint(columnNames = "name"))
+public class Cat {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @NotBlank(message = "Имя обязательно")
+    @Size(max = 256, message = "Имя не более 256 символов")
+    @Pattern(
+            regexp = "^[A-Za-zА-Яа-яЁё\\s'\\-]+$",
+            message = "Допустимы только буквы, пробелы, дефисы и апострофы"
+    )
+    @Column(nullable = false, unique = true)
+    private String name;
+
+    @NotNull(message = "Возраст обязателен")
+    @Min(value = 1, message = "Возраст должен быть >= 1")
+    @Max(value = 30, message = "Возраст не более 30 лет")
+    @Builder.Default
+    private Integer age = 1;
+
+    @Size(max = 256, message = "Порода не более 256 символов")
+    @Pattern(
+            regexp = "^[A-Za-zА-Яа-яЁё\\s'\\-]*$",
+            message = "Допустимы только буквы, пробелы, дефисы и апострофы"
+    )
+    private String breed;
+
+    @OneToMany(mappedBy = "cat", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OnDelete(action = OnDeleteAction.CASCADE)
+    private List<CatOwner> ownerships = new ArrayList<>();
+}
